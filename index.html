@@ -1,0 +1,290 @@
+
+ <!DOCTYPE html>
+ <html lang="ru">
+ <head>
+ <meta charset="UTF-8">
+ <title>Web calculator</title>
+ <style>
+   body {
+   background: #1B1F1A;
+   color: #0A0C09;
+   font-family: 'Terminus', 'Terminus TTF', monospace;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+   height: 100vh;
+   margin: 0;
+ }
+ .calc {
+ background: #1B1F1A;
+ border: 2px solid #3A506B;
+ border-radius: 10px;
+ padding: 12px;
+ width: 300px;
+ position: relative;
+ box-shadow: 0 0 15px #1C2541;
+}
+.history-btn {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  background: none;
+  border: none;
+  color: #457A4C;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  text-align: center;
+}
+.history-panel {
+   display: none;
+   position: absolute;
+   top: 40px;
+   left: 8px;
+   right: 8px;
+   background: #2C2C2C;
+   border: 1px solid #44444E;
+   border-radius: 6px;
+   padding: 8px;
+   max-height: 140px;
+   overflow-y: auto;
+   font-size: 12px;
+   z-index: 10;
+}
+.history-panel button {
+  width: 100%;
+  margin-top: 6px;
+  background: #1B211A;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 4px;
+  cursor: pointer;
+  font-family: inherit;
+}
+#screen {
+  width: 100%;
+  height: 44px;
+  background: #0d1117;
+  color:#7ee787;
+  border: 1px solid #1B211A;
+  border-radius: 6px;
+  font-size: 22px;
+  text-align: right;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  margin: 18px 0 6px 0;
+  font-family: inherit;
+}
+#live {
+ height: 22px;
+ text-align: right;
+ color: #66547C;
+ font-size: 16px;
+ margin-bottom: 8px;
+}
+  .btns {
+   display: grid;
+   grid-template-columns: repeat(4,1fr);
+   gap: 6px;
+  }
+   button.num, button.op, button.eq, button.clr {
+    background: #21262d;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    padding: 10px 0;
+    font-size: 16px;
+    cursor: pointer;
+    font-family: inherit;
+   }
+  button:hover { background: #30363d; }
+  .op { color: #ff79c6; }
+  .eq { background: #1f6feb; color: #fff; }
+  .clr { background: #da3633; color: #fff; }
+</style>
+</head>
+<body>
+<div class="calc">
+  <button class="history-btn"
+ onclick="toggleHistory()"
+ title="history of exercices">_<br>_<br>_</button>
+  <div class="history-panel"
+ id="historyPanel">
+  <div id="historyList">Nothing</div><button
+onclick="clearHistory()">Clear</button>
+  </div>
+
+ <input id="screen" type="text"
+value="0" oninput="liveCalc()">
+ <div id="live"></div>
+
+ <div class="btns">
+   <button class="clr" onclick="clr()">C</button>
+   <button onclick="back()"><-</button>
+   <button class="op"
+ onclick="add('/')">/</button>
+   <button class="op"
+ onclick="add('*')">*</button>
+
+ <button class="num"
+onclick="add('7')">7</button>
+ <button class="num"
+onclick="add('8')">8</button>
+ <button class="num"
+onclick="add('9')">9</button>
+ <button class="op"
+onclick="add('-')">-</button>
+
+
+ <button class="num"
+onclick="add('4')">4</button>
+ <button class="num"
+onclick="add('5')">5</button>
+ <button class="num"
+onclick="add('6')">6</button>
+ <button class="op"
+onclick="add('+')">+</button>
+
+
+ <button class="num"
+onclick="add('1')">1</button>
+ <button class="num"
+onclick="add('2')">2</button>
+ <button class="num"
+onclick="add('3')">3</button>
+ <button class="eq"
+onclick="calc()">=</button>
+
+
+  <button class="num"
+ onclick="add('0')" style="grid-column: span 3;">0</button>
+  <button class="num"
+ onclick="add('.')">.</button>
+   </div>
+ </div>
+
+
+    <script>
+      const screen =
+   document.getElementById('screen');
+      const live =
+   document.getElementById('live');
+      const historyPanel =
+   document.getElementById('historyPanel');
+      const historyList =
+   document.getElementById('historyList');
+
+    let history =
+  JSON.parse(localStorage.getItem('html-calculatorHistory') || '[]');
+
+       function updateHistory() {
+        if (history.length === 0) {
+         historyList.textContent = 'Nothing';
+        } else {
+          historyList.innerHTML = history.slice(-10).reverse().map(x => '<div>' + x + '</div>').join('');
+        }
+       }
+
+      function toggleHistory() {
+       historyPanel.style.display = (historyPanel.style.display === 'block') ? 'none' : 'block';
+      updateHistory();
+       }
+
+      function clearHistory() {
+        history = [];
+
+     localStorage.setItem('html-calculatorHistory', JSON.stringify(history));
+        updateHistory();
+    }
+
+
+       function add(v) {
+         if (screen.value === '0' || screen.value === 'LMAO') {
+          screen.value = '';
+        }
+        screen.value += v;
+        liveCalc();
+      }
+
+
+       function clr() {
+        screen.value = '0';
+        live.textContent = '';
+      }
+
+
+       function back() {
+         screen.value = screen.value.slice(0,-1) || '0';
+         liveCalc();
+       }
+
+
+       function isDivZero(expr) {
+         return /\/\s*0+(?:\.0+)?(?![0-9.])/.test(expr);
+         }
+
+
+       function evaluate(expr) {
+         if (isDivZero(expr)) return 'LMAO';
+         if  (/[^0-9+\-*/().\s]/.test(expr)) return null;
+         try {
+           const res = eval(expr);
+           if (!isFinite(res) || isNaN(res)) return 'LMAO';
+        return String(res);
+      } catch (e) {
+        return null;
+      }
+     }
+
+
+    function liveCalc() {
+      const expr = screen.value;
+      if (!expr || expr === '0') {
+        live.textContent = '';
+        return;
+      }
+    const res = evaluate(expr);
+    if (res === 'LMAO') {
+      live.textContent = 'LMAO';
+    } else if (res !== null) {
+      live.textContent = '= ' + res;
+    } else {
+      live.textContent = '';
+    }
+   }
+
+
+  function calc() {
+    const expr = screen.value;
+    const res = evaluate(expr);
+    if (res === 'LMAO') {
+      screen.value = 'LMAO';
+      history.push(expr + ' = LMAO');
+      live.textContent = '';
+    } else if (res !== null) { screen.value = res;
+      history.push(expr + ' = ' + res);
+      live.textContent = '';
+    } else {
+      screen.value = 'Error';
+    }
+
+ localStorage.setItem('html-calculatorHistory', JSON.stringify(history));
+    updateHistory();
+  }
+
+
+   document.addEventListener('keydown', (e) => {
+     if (/^[0-9+\-*/().]$/.test(e.key)) { add(e.key);
+     } else if (e.key === 'Enter') {
+       calc();
+     } else if (e.key === 'Backspace') {
+       back();
+     } else if (e.key === 'Escape') {
+       clr();
+     }
+   });
+ </script>
+ </body>
+ </html>
