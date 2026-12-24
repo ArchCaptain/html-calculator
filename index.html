@@ -154,14 +154,17 @@ onclick="add('1')">1</button>
 onclick="add('2')">2</button>
  <button class="num"
 onclick="add('3')">3</button>
- <button class="eq"
-onclick="calc()">=</button>
+ <button class="op"
+onclick="add('%')">%</button>
 
 
   <button class="num"
- onclick="add('0')" style="grid-column: span 3;">0</button>
+ onclick="add('0')">0</button>
   <button class="num"
  onclick="add('.')">.</button>
+  <button class="op"
+ onclick="add('^')">^</button>
+  <button class="eq" onclick="calc()">=</button>
    </div>
  </div>
 
@@ -226,11 +229,24 @@ onclick="calc()">=</button>
          }
 
 
+       function prepareExpr(expr) {
+         let s = expr.replace(/\^/g, '**');
+
+         s = s.replace(/(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)%/g, '($1 $2 ($1 * $3 /100))');
+         
+
+         s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1 / 100)');
+
+
+         return s;
+      }
+
        function evaluate(expr) {
          if (isDivZero(expr)) return 'LMAO';
-         if  (/[^0-9+\-*/().\s]/.test(expr)) return null;
+         if  (/[^0-9+\-*/().\s%^]/.test(expr)) return null;
          try {
-           const res = eval(expr);
+           const prepared = prepareExpr(expr);
+           const res = eval(prepared);
            if (!isFinite(res) || isNaN(res)) return 'LMAO';
         return String(res);
       } catch (e) {
@@ -276,7 +292,7 @@ onclick="calc()">=</button>
 
 
    document.addEventListener('keydown', (e) => {
-     if (/^[0-9+\-*/().]$/.test(e.key)) { add(e.key);
+     if (/^[0-9+\-*/().%^]$/.test(e.key)) { add(e.key);
      } else if (e.key === 'Enter') {
        calc();
      } else if (e.key === 'Backspace') {
@@ -288,3 +304,4 @@ onclick="calc()">=</button>
  </script>
  </body>
  </html>
+
